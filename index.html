@@ -20,7 +20,7 @@
         c.getContext("2d").drawImage(img, 0, 0, 180, 180);
         document.getElementById("apple-icon").href = c.toDataURL("image/png");
       };
-      img.src = "icon.png?v=31";
+      img.src = "icon.png?v=32";
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -473,9 +473,21 @@
 
     <!-- TAB 3: ANALYTICS, MULTI-SELECT FILTERS, INTERACTIVE TIMEFRAME & COMPACT PASTEL CHANNEL CARD -->
     <main id="tab-analytics" class="hidden p-5 pb-28 space-y-4">
-      <div>
-        <h2 class="font-semibold text-base theme-text-main">สรุปภาพรวม & เทรนด์เปรียบเทียบ</h2>
-        <p id="analytics-subtitle" class="text-xs theme-text-muted">แตะเลือกวิธีชำระเงินและหมวดหมู่ผสมกันได้หลายรายการ</p>
+      <div class="flex justify-between items-center gap-2">
+        <div>
+          <h2 class="font-semibold text-base theme-text-main">สรุปภาพรวม & เทรนด์</h2>
+          <p id="analytics-subtitle" class="text-xs theme-text-muted">เลือกช่วงเวลาและหมวดหมู่ที่ต้องการดูได้ทันที</p>
+        </div>
+        <span id="analytics-active-period-badge" class="text-[11px] font-semibold theme-bg-pill px-2.5 py-1 rounded-xl border theme-border-mid shrink-0">เดือนนี้</span>
+      </div>
+
+      <!-- Period Scope Selector (Monthly: defaults to current month; Trip: defaults to Trip Overview + Day pills) -->
+      <div class="soft-card p-2.5 rounded-2xl space-y-1.5">
+        <div class="flex justify-between items-center px-1">
+          <span id="analytics-period-selector-label" class="text-[10px] font-semibold theme-text-muted">เลือกเดือนที่ต้องการดูสรุป</span>
+          <span class="text-[10px] theme-text-muted">แยกอิสระเฉพาะหน้านี้</span>
+        </div>
+        <div id="analytics-period-pills-row" class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar text-[11px]"></div>
       </div>
 
       <!-- Multi-Select Payment Method + Dynamic Bank/Provider Filter Strip -->
@@ -618,11 +630,26 @@
       </div>
 
       <div class="soft-card p-4 rounded-3xl space-y-3">
-        <h3 class="text-xs font-semibold theme-text-main">สัดส่วนแยกตามหมวดหมู่</h3>
+        <div class="flex justify-between items-center gap-2">
+          <h3 class="text-xs font-semibold theme-text-main">สัดส่วนแยกตามหมวดหมู่</h3>
+          <span class="text-[10px] theme-text-muted">แตะหมวดเพื่อดูรายการ</span>
+        </div>
         <div class="h-48 flex items-center justify-center">
           <canvas id="categoryChart"></canvas>
         </div>
-        <div id="category-breakdown-list" class="space-y-2 pt-2 border-t theme-border text-xs"></div>
+        <div id="category-breakdown-list" class="space-y-1.5 pt-2 border-t theme-border text-xs"></div>
+
+        <!-- Instant Category Items Drawer (Appears immediately when clicking a category pill or doughnut slice) -->
+        <div id="analytics-cat-drilldown-drawer" class="hidden bg-[#FFF9FA] border theme-border-mid rounded-2xl p-3 space-y-2">
+          <div class="flex justify-between items-center gap-2 pb-1.5 border-b theme-border">
+            <div class="min-w-0">
+              <p id="cat-drilldown-header-title" class="text-xs font-semibold theme-text-main truncate">รายการหมวด -</p>
+              <p id="cat-drilldown-header-sub" class="text-[10px] theme-text-primary font-medium">ทั้งหมด 0 รายการ · รวม ฿0</p>
+            </div>
+            <button type="button" onclick="clearAnalyticsCategorySelection()" class="w-6 h-6 rounded-full bg-white border theme-border-mid theme-text-sub flex items-center justify-center text-xs font-bold shrink-0">✕</button>
+          </div>
+          <div id="cat-drilldown-items-list" class="max-h-60 overflow-y-auto divide-y divide-[#FCEBF0] text-xs pr-0.5"></div>
+        </div>
       </div>
     </main>
 
@@ -635,7 +662,7 @@
             <p class="text-[10px] font-semibold uppercase tracking-widest" style="color:var(--primary)">App Version & Force Refresh</p>
             <h2 class="font-semibold text-sm theme-text-main mt-0.5">อัปเดตเวอร์ชันบน iPhone & ล้างแคช</h2>
           </div>
-          <span id="app-version-badge" class="text-[11px] font-semibold theme-bg-pill px-2.5 py-1 rounded-xl border theme-border-mid shrink-0">v4.3</span>
+          <span id="app-version-badge" class="text-[11px] font-semibold theme-bg-pill px-2.5 py-1 rounded-xl border theme-border-mid shrink-0">v4.4</span>
         </div>
         <p class="text-[11px] theme-text-muted leading-relaxed">หากใช้งานผ่านไอคอนหน้าจอโฮม iPhone และต้องการดึงหน้าตาหรือโค้ดเวอร์ชันใหม่ล่าสุดทันที สามารถกดล้างแคชและรีโหลดได้โดยไม่ต้องลบไอคอน</p>
         <button type="button" id="btn-force-refresh-pwa" onclick="forceRefreshAppCache()" class="w-full bg-[#FFF5F8] hover:bg-[#FFEBF0] theme-text-primary border theme-border-mid font-semibold py-2.5 rounded-xl text-xs transition">
@@ -1551,7 +1578,7 @@
       }
     });
 
-    const APP_VERSION = 'v4.3';
+    const APP_VERSION = 'v4.4';
     const SUPABASE_URL = 'https://fbtpyeiiieyhtqyaoiuw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_VBncYAo45nJenTt4qZKNOg_I55o_3Ue';
     const SUPER_ADMIN_EMAIL = 'ballyuranun@gmail.com';
@@ -1619,6 +1646,7 @@
     let analyticsChannelFilters = new Set();
     let analyticsProviderFilters = new Set();
     let analyticsCategoryFilters = new Set();
+    let analyticsSelectedPeriod = null; // Monthly: 'YYYY-MM' (defaults to current month) or 'ALL'; Trip: 'ALL' (overview) or '1','2',...
     let analyticsTimeframe = 'daily';
     let isChartDrilldownEnabled = true;
     let isLedgerCcEnabled = true;
@@ -4317,6 +4345,7 @@ Respond ONLY with JSON:
       analyticsChannelFilters.clear();
       analyticsProviderFilters.clear();
       selectedChartBucketIndex = null;
+      analyticsSelectedPeriod = null;
       digestChannelFilters.clear();
       compareSelectedMonths.clear();
       compareSelectedCategories.clear();
@@ -6142,7 +6171,18 @@ Respond ONLY with JSON:
       }
     }
 
-    // ================= ANALYTICS, MULTI-SELECT FILTERS, INTERACTIVE TIMEFRAME & COMPACT PASTEL CARD =================
+    // ================= ANALYTICS, PERIOD SELECTOR, NON-ZOOM 2ND-TAP DESELECT & INSTANT CATEGORY ITEMS =================
+    function setAnalyticsPeriod(periodVal) {
+      analyticsSelectedPeriod = periodVal;
+      selectedChartBucketIndex = null;
+      renderAnalytics();
+    }
+
+    function clearAnalyticsCategorySelection() {
+      analyticsCategoryFilters.clear();
+      renderAnalytics();
+    }
+
     function toggleChartDrilldownMode() {
       isChartDrilldownEnabled = !isChartDrilldownEnabled;
       const btn = document.getElementById('btn-toggle-chart-drilldown');
@@ -6201,11 +6241,11 @@ Respond ONLY with JSON:
       });
 
       document.getElementById('drilldown-header-title').textContent = bucket.title;
-      document.getElementById('drilldown-header-sub').textContent = `ทั้งหมด ${items.length} รายการ (ตรงตามตัวกรอง) · รวม ฿${fmtNum(bucket.total)}`;
+      document.getElementById('drilldown-header-sub').textContent = `ทั้งหมด ${items.length} รายการ · รวม ฿${fmtNum(bucket.total)}`;
 
       const listEl = document.getElementById('drilldown-items-list');
       if (items.length === 0) {
-        listEl.innerHTML = '<p class="py-4 text-center text-[11px] theme-text-muted">ไม่มีรายการค่าใช้จ่ายในช่วงนี้ตามตัวกรองที่เลือก</p>';
+        listEl.innerHTML = '<p class="py-4 text-center text-[11px] theme-text-muted">ไม่มีรายการค่าใช้จ่ายในช่วงนี้</p>';
       } else {
         const showDatePrefix = analyticsTimeframe !== 'daily';
         listEl.innerHTML = items.map((it, idx) => {
@@ -6222,7 +6262,7 @@ Respond ONLY with JSON:
                 </p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                ${it.receiptUrl ? `<button type="button" onclick="viewStorageImage('${it.receiptUrl}', '${metaText.replace(/'/g, "\'")}')" class="text-[10px] theme-text-primary underline font-medium">สลิป</button>` : ''}
+                ${it.receiptUrl ? `<button type="button" onclick="viewStorageImage('${it.receiptUrl}', '${metaText.replace(/'/g, "'")}')" class="text-[10px] theme-text-primary underline font-medium">สลิป</button>` : ''}
                 <span class="font-semibold ${it.isRefund ? 'text-emerald-700' : 'theme-text-primary'} whitespace-nowrap">
                   ${it.isRefund ? '-' : ''}฿${fmtNum(Math.abs(it.amountDisplay))}
                 </span>
@@ -6242,6 +6282,7 @@ Respond ONLY with JSON:
         if (analyticsChannelFilters.has(ch)) analyticsChannelFilters.delete(ch);
         else analyticsChannelFilters.add(ch);
       }
+      selectedChartBucketIndex = null;
 
       const isAll = analyticsChannelFilters.size === 0 && analyticsProviderFilters.size === 0;
       document.getElementById('an-ch-ALL').className = `an-ch-btn py-1.5 rounded-lg ${isAll ? 'luxury-gradient text-white font-semibold' : 'theme-text-sub'}`;
@@ -6262,6 +6303,7 @@ Respond ONLY with JSON:
       } else {
         analyticsProviderFilters.add(provName);
       }
+      selectedChartBucketIndex = null;
       const isAll = analyticsChannelFilters.size === 0 && analyticsProviderFilters.size === 0;
       const allBtn = document.getElementById('an-ch-ALL');
       if (allBtn) {
@@ -6281,14 +6323,19 @@ Respond ONLY with JSON:
       renderAnalytics();
     }
 
-    function setAnalyticsCategoryFilter(catKey) {
+    function setAnalyticsCategoryFilter(catKey, scrollIntoView = false) {
       if (catKey === 'ALL') {
         analyticsCategoryFilters.clear();
       } else {
         if (analyticsCategoryFilters.has(catKey)) analyticsCategoryFilters.delete(catKey);
         else analyticsCategoryFilters.add(catKey);
       }
+      selectedChartBucketIndex = null;
       renderAnalytics();
+      if (scrollIntoView && analyticsCategoryFilters.size > 0) {
+        const drawer = document.getElementById('analytics-cat-drilldown-drawer');
+        if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
 
     function setChannelStatScope(scope) {
@@ -6307,10 +6354,86 @@ Respond ONLY with JSON:
       const monthly = isMonthlyMode();
       const participants = getActiveParticipants();
       const isSinglePersonLedger = participants.length <= 1;
+      const currentYm = getCurrentYYYYMM();
 
-      // Dynamic Bank / App Provider Filter Pills (e.g. ไทยพาณิชย์, กสิกรไทย, Alipay)
+      // 1. Build Period Scope Options (Monthly defaults to currentYm e.g. 2026-12; Trip defaults to 'ALL' overview)
+      const periodPillsEl = document.getElementById('analytics-period-pills-row');
+      const periodLabelEl = document.getElementById('analytics-period-selector-label');
+      const activePeriodBadgeEl = document.getElementById('analytics-active-period-badge');
+
+      if (monthly) {
+        const monthSet = new Set([currentYm]);
+        expensesList.forEach(e => {
+          const m = e.expense_month || (e.expense_date || '').slice(0, 7);
+          if (m) monthSet.add(m);
+        });
+        monthlyArchivesList.forEach(a => { if (a.month_key) monthSet.add(a.month_key); });
+        const sortedMonths = Array.from(monthSet).sort().reverse();
+
+        if (!analyticsSelectedPeriod || (analyticsSelectedPeriod !== 'ALL' && !monthSet.has(analyticsSelectedPeriod))) {
+          analyticsSelectedPeriod = currentYm;
+        }
+        if (periodLabelEl) periodLabelEl.textContent = 'เลือกเดือนที่ต้องการดูสรุป';
+        if (activePeriodBadgeEl) {
+          activePeriodBadgeEl.textContent = analyticsSelectedPeriod === 'ALL' ? 'ทุกเดือนรวม' : formatMonthLabel(analyticsSelectedPeriod);
+        }
+        if (periodPillsEl) {
+          const monthBtns = sortedMonths.map(m => {
+            const act = analyticsSelectedPeriod === m;
+            return `<button type="button" onclick="setAnalyticsPeriod('${m}')"
+              class="px-3 py-1.5 rounded-xl shrink-0 transition ${act ? 'luxury-gradient text-white font-semibold shadow-2xs' : 'bg-[#FFF9FA] theme-text-sub border theme-border-mid'}">
+              ${formatMonthLabel(m)}
+            </button>`;
+          }).join('');
+          const allMonthsBtn = `<button type="button" onclick="setAnalyticsPeriod('ALL')"
+            class="px-3 py-1.5 rounded-xl shrink-0 transition ${analyticsSelectedPeriod === 'ALL' ? 'luxury-gradient text-white font-semibold shadow-2xs' : 'bg-[#FFF9FA] theme-text-sub border theme-border-mid'}">
+            ภาพรวมทุกเดือน
+          </button>`;
+          periodPillsEl.innerHTML = monthBtns + allMonthsBtn;
+        }
+      } else {
+        const maxD = Math.max(totalDays, ...expensesList.map(e => Number(e.trip_day || 1)));
+        const validDays = new Set();
+        for (let d = 1; d <= maxD; d++) validDays.add(String(d));
+
+        if (!analyticsSelectedPeriod || (analyticsSelectedPeriod !== 'ALL' && !validDays.has(String(analyticsSelectedPeriod)))) {
+          analyticsSelectedPeriod = 'ALL';
+        }
+        if (periodLabelEl) periodLabelEl.textContent = 'เลือกภาพรวมทริป หรือเฉพาะวัน';
+        if (activePeriodBadgeEl) {
+          activePeriodBadgeEl.textContent = analyticsSelectedPeriod === 'ALL' ? 'ภาพรวมทริป' : `Day ${analyticsSelectedPeriod}`;
+        }
+        if (periodPillsEl) {
+          let dayBtns = `<button type="button" onclick="setAnalyticsPeriod('ALL')"
+            class="px-3 py-1.5 rounded-xl shrink-0 transition ${analyticsSelectedPeriod === 'ALL' ? 'luxury-gradient text-white font-semibold shadow-2xs' : 'bg-[#FFF9FA] theme-text-sub border theme-border-mid'}">
+            ภาพรวมทริป
+          </button>`;
+          for (let d = 1; d <= maxD; d++) {
+            const dStr = String(d);
+            const act = analyticsSelectedPeriod === dStr;
+            dayBtns += `<button type="button" onclick="setAnalyticsPeriod('${dStr}')"
+              class="px-3 py-1.5 rounded-xl shrink-0 transition ${act ? 'luxury-gradient text-white font-semibold shadow-2xs' : 'bg-[#FFF9FA] theme-text-sub border theme-border-mid'}">
+              Day ${d}
+            </button>`;
+          }
+          periodPillsEl.innerHTML = dayBtns;
+        }
+      }
+
+      // Filter expenses strictly to the selected period (Month or Trip Day)
+      const periodExpenses = expensesList.filter(e => {
+        if (analyticsSelectedPeriod === 'ALL') return true;
+        if (monthly) {
+          const mKey = e.expense_month || (e.expense_date || '').slice(0, 7) || currentYm;
+          return mKey === analyticsSelectedPeriod;
+        } else {
+          return String(e.trip_day || 1) === String(analyticsSelectedPeriod);
+        }
+      });
+
+      // Dynamic Bank / App Provider Filter Pills (scoped to selected period)
       const detectedProvidersSet = new Set();
-      expensesList.forEach(e => {
+      periodExpenses.forEach(e => {
         const p = normalizeProviderName(e.payment_provider);
         if (p) detectedProvidersSet.add(p);
       });
@@ -6323,7 +6446,7 @@ Respond ONLY with JSON:
           provRowEl.classList.remove('hidden');
           provRowEl.innerHTML = `<span class="theme-text-muted shrink-0">ธนาคาร/แอป:</span>` + provList.map(p => {
             const isAct = analyticsProviderFilters.has(p);
-            return `<button type="button" onclick="toggleAnalyticsProviderFilter('${p.replace(/'/g, "\'")}')"
+            return `<button type="button" onclick="toggleAnalyticsProviderFilter('${p.replace(/'/g, "'")}')"
               class="px-2.5 py-1 rounded-lg shrink-0 transition ${isAct ? 'luxury-gradient text-white font-semibold shadow-2xs' : 'bg-[#FFF9FA] theme-text-sub border theme-border-mid'}">
               ${isAct ? '✓ ' : ''}${p}
             </button>`;
@@ -6331,16 +6454,17 @@ Respond ONLY with JSON:
         }
       }
 
+      // Multi-Select Category Filter Pills
       const filterBar = document.getElementById('analytics-cat-filter-bar');
       if (filterBar) {
         const isAllCat = analyticsCategoryFilters.size === 0;
-        const allBtnHtml = `<button type="button" onclick="setAnalyticsCategoryFilter('ALL')"
+        const allBtnHtml = `<button type="button" onclick="setAnalyticsCategoryFilter('ALL', false)"
           class="px-2.5 py-1 rounded-lg shrink-0 transition ${isAllCat ? 'luxury-gradient text-white font-medium shadow-2xs' : 'bg-white theme-text-sub border theme-border-mid'}">
           ทุกหมวดหมู่
         </button>`;
         const catBtnsHtml = customCategories.map(c => {
           const isAct = analyticsCategoryFilters.has(c.key);
-          return `<button type="button" onclick="setAnalyticsCategoryFilter('${c.key.replace(/'/g, "\\'")}')"
+          return `<button type="button" onclick="setAnalyticsCategoryFilter('${c.key.replace(/'/g, "\'")}', true)"
             class="px-2.5 py-1 rounded-lg shrink-0 transition ${isAct ? 'luxury-gradient text-white font-medium shadow-2xs' : 'bg-white theme-text-sub border theme-border-mid'}">
             ${isAct ? '✓ ' : ''}${c.short || c.label}
           </button>`;
@@ -6356,18 +6480,19 @@ Respond ONLY with JSON:
       const dowTotalsArr = [0, 0, 0, 0, 0, 0, 0];
       const dowItemsArr = [[], [], [], [], [], [], []];
       const catTotals = {};
-      customCategories.forEach(c => { catTotals[c.key] = 0; });
+      const catItemsMap = {};
+      customCategories.forEach(c => { catTotals[c.key] = 0; catItemsMap[c.key] = []; });
       const chTotals = { transfer: 0, credit_card: 0, cash: 0 };
       const liveMonthKeys = new Set();
 
-      expensesList.forEach(e => {
+      periodExpenses.forEach(e => {
         const signedAmt = getSignedAmt(e);
         const thb = calcFinalThb(e.amount_cny, finalRate, e.has_alipay_fee, e.is_refund);
         const payerEm = (e.paid_by_email || e.created_by || '').toLowerCase();
         const normCh = normalizeChannel(e.payment_channel);
         const valInDisplayCurr = isThbBase() ? signedAmt : thb;
         const catKey = e.category || 'Food';
-        const mKey = e.expense_month || (e.expense_date || '').slice(0, 7) || getCurrentYYYYMM();
+        const mKey = e.expense_month || (e.expense_date || '').slice(0, 7) || currentYm;
         liveMonthKeys.add(mKey);
 
         if (currentChannelStatScope === 'mine') {
@@ -6384,23 +6509,26 @@ Respond ONLY with JSON:
         if ((isSinglePersonLedger || !isSoloPersonalExpense(e)) && matchesChannelFilter && matchesProviderFilter) {
           grandOrig += signedAmt;
           grandThb += thb;
+
+          const summaryItem = {
+            id: e.id,
+            title: e.title || 'รายการ',
+            time: e.slip_time || new Date(e.created_at).toTimeString().slice(0, 5),
+            date: e.expense_date || '',
+            tripDay: e.trip_day || 1,
+            category: getCategoryShortName(catKey),
+            channelText: getChannelLabel(normCh, e.payment_provider),
+            amountDisplay: valInDisplayCurr,
+            isRefund: Boolean(e.is_refund),
+            receiptUrl: e.receipt_image_url || null,
+            payerName: getMemberName(payerEm)
+          };
+
           catTotals[catKey] = (catTotals[catKey] || 0) + valInDisplayCurr;
+          if (!catItemsMap[catKey]) catItemsMap[catKey] = [];
+          catItemsMap[catKey].push(summaryItem);
 
           if (matchesCategoryFilter) {
-            const summaryItem = {
-              id: e.id,
-              title: e.title || 'รายการ',
-              time: e.slip_time || new Date(e.created_at).toTimeString().slice(0, 5),
-              date: e.expense_date || '',
-              tripDay: e.trip_day || 1,
-              category: getCategoryShortName(catKey),
-              channelText: getChannelLabel(normCh, e.payment_provider),
-              amountDisplay: valInDisplayCurr,
-              isRefund: Boolean(e.is_refund),
-              receiptUrl: e.receipt_image_url || null,
-              payerName: getMemberName(payerEm)
-            };
-
             const dKey = monthly ? (e.expense_date || getTodayYYYYMMDD()) : String(e.trip_day || 1).padStart(2, '0');
             dailyTotalsMap[dKey] = (dailyTotalsMap[dKey] || 0) + valInDisplayCurr;
             if (!dailyItemsMap[dKey]) dailyItemsMap[dKey] = [];
@@ -6422,33 +6550,53 @@ Respond ONLY with JSON:
         }
       });
 
+      // Include archived months if viewing 'ALL' or that specific archived month
       if (monthly && monthlyArchivesList.length > 0) {
         [...monthlyArchivesList].reverse().forEach(arch => {
           const mKey = arch.month_key;
           if (!mKey || liveMonthKeys.has(mKey)) return;
+          if (analyticsSelectedPeriod !== 'ALL' && analyticsSelectedPeriod !== mKey) return;
+
           let sumForArch = 0;
           if (!monthlyItemsMap[mKey]) monthlyItemsMap[mKey] = [];
           (arch.summary_rows || []).forEach((r, rIdx) => {
-            const catOk = analyticsCategoryFilters.size === 0 || analyticsCategoryFilters.has(r.category) || Array.from(analyticsCategoryFilters).some(k => getCategoryShortName(k) === getCategoryShortName(r.category));
+            const cKey = r.category || 'Food';
+            const catOk = analyticsCategoryFilters.size === 0 || analyticsCategoryFilters.has(cKey) || Array.from(analyticsCategoryFilters).some(k => getCategoryShortName(k) === getCategoryShortName(cKey));
             const chOk = analyticsChannelFilters.size === 0 || Array.from(analyticsChannelFilters).some(ch => (r.channel || '').includes(getChannelLabel(ch)));
             const provOk = analyticsProviderFilters.size === 0 || Array.from(analyticsProviderFilters).some(p => (r.channel || '').includes(p));
-            if (catOk && chOk && provOk) {
+            if (chOk && provOk) {
               const rawAmt = Number(r.amount || 0);
               const valDisp = isThbBase() ? rawAmt : rawAmt * finalRate;
-              sumForArch += valDisp;
-              monthlyItemsMap[mKey].push({
+              grandOrig += rawAmt;
+              grandThb += isThbBase() ? rawAmt : rawAmt * finalRate;
+
+              const archItem = {
                 id: `arch_${mKey}_${rIdx}`,
                 title: r.title || 'รายการ',
                 time: r.time || '',
                 date: r.date || '',
                 tripDay: 1,
-                category: getCategoryShortName(r.category),
+                category: getCategoryShortName(cKey),
                 channelText: r.channel || 'โอน',
                 amountDisplay: valDisp,
                 isRefund: rawAmt < 0,
                 receiptUrl: null,
                 payerName: r.payer || ''
-              });
+              };
+
+              catTotals[cKey] = (catTotals[cKey] || 0) + valDisp;
+              if (!catItemsMap[cKey]) catItemsMap[cKey] = [];
+              catItemsMap[cKey].push(archItem);
+
+              if (catOk) {
+                sumForArch += valDisp;
+                monthlyItemsMap[mKey].push(archItem);
+                if (r.date) {
+                  dailyTotalsMap[r.date] = (dailyTotalsMap[r.date] || 0) + valDisp;
+                  if (!dailyItemsMap[r.date]) dailyItemsMap[r.date] = [];
+                  dailyItemsMap[r.date].push(archItem);
+                }
+              }
             }
           });
           monthlyTotalsMap[mKey] = (monthlyTotalsMap[mKey] || 0) + sumForArch;
@@ -6477,28 +6625,50 @@ Respond ONLY with JSON:
       let continuousDailyFullLabels = [];
       let continuousDailyVals = [];
       let continuousDailyItems = [];
-      const currentYm = getCurrentYYYYMM();
 
       if (monthly) {
-        const now = new Date();
-        const daysElapsedInMonth = now.getDate();
-        const [yrStr, moStr] = currentYm.split('-');
-        for (let dayNum = 1; dayNum <= daysElapsedInMonth; dayNum++) {
-          const dd = String(dayNum).padStart(2, '0');
-          const dStr = `${currentYm}-${dd}`;
-          continuousDailyLabels.push(`${dayNum}/${moStr}`);
-          continuousDailyFullLabels.push(`วันที่ ${dd}/${moStr}/${yrStr}`);
-          continuousDailyVals.push(dailyTotalsMap[dStr] || 0);
-          continuousDailyItems.push(dailyItemsMap[dStr] || []);
+        if (analyticsSelectedPeriod !== 'ALL') {
+          const [yrStr, moStr] = analyticsSelectedPeriod.split('-');
+          const yNum = parseInt(yrStr, 10);
+          const mNum = parseInt(moStr, 10);
+          const now = new Date();
+          const isCurrent = analyticsSelectedPeriod === currentYm;
+          const daysInScope = isCurrent ? now.getDate() : new Date(yNum, mNum, 0).getDate();
+          for (let dayNum = 1; dayNum <= daysInScope; dayNum++) {
+            const dd = String(dayNum).padStart(2, '0');
+            const dStr = `${analyticsSelectedPeriod}-${dd}`;
+            continuousDailyLabels.push(`${dayNum}/${moStr}`);
+            continuousDailyFullLabels.push(`วันที่ ${dd}/${moStr}/${yrStr}`);
+            continuousDailyVals.push(dailyTotalsMap[dStr] || 0);
+            continuousDailyItems.push(dailyItemsMap[dStr] || []);
+          }
+        } else {
+          const sortedDates = Object.keys(dailyTotalsMap).sort();
+          sortedDates.forEach(dStr => {
+            const parts = dStr.split('-');
+            continuousDailyLabels.push(parts.length === 3 ? `${parseInt(parts[2], 10)}/${parts[1]}` : dStr);
+            continuousDailyFullLabels.push(dStr);
+            continuousDailyVals.push(dailyTotalsMap[dStr] || 0);
+            continuousDailyItems.push(dailyItemsMap[dStr] || []);
+          });
         }
       } else {
-        const maxD = Math.max(totalDays, ...Object.keys(dailyTotalsMap).map(k => parseInt(k, 10) || 1));
-        for (let d = 1; d <= maxD; d++) {
-          const k = String(d).padStart(2, '0');
-          continuousDailyLabels.push(`Day ${d}`);
-          continuousDailyFullLabels.push(`Day ${d}`);
+        if (analyticsSelectedPeriod !== 'ALL') {
+          const dNum = parseInt(analyticsSelectedPeriod, 10) || 1;
+          const k = String(dNum).padStart(2, '0');
+          continuousDailyLabels.push(`Day ${dNum}`);
+          continuousDailyFullLabels.push(`Day ${dNum}`);
           continuousDailyVals.push(dailyTotalsMap[k] || 0);
           continuousDailyItems.push(dailyItemsMap[k] || []);
+        } else {
+          const maxD = Math.max(totalDays, ...Object.keys(dailyTotalsMap).map(k => parseInt(k, 10) || 1));
+          for (let d = 1; d <= maxD; d++) {
+            const k = String(d).padStart(2, '0');
+            continuousDailyLabels.push(`Day ${d}`);
+            continuousDailyFullLabels.push(`Day ${d}`);
+            continuousDailyVals.push(dailyTotalsMap[k] || 0);
+            continuousDailyItems.push(dailyItemsMap[k] || []);
+          }
         }
       }
 
@@ -6514,16 +6684,20 @@ Respond ONLY with JSON:
         }
       });
 
+      const periodTitleTag = analyticsSelectedPeriod === 'ALL'
+        ? (monthly ? 'ทุกเดือน' : 'ทั้งทริป')
+        : (monthly ? formatMonthLabel(analyticsSelectedPeriod) : `Day ${analyticsSelectedPeriod}`);
+
       const combinedChannelTags = [
         ...Array.from(analyticsChannelFilters).map(getChannelLabel),
         ...Array.from(analyticsProviderFilters)
       ];
       const chTagText = combinedChannelTags.length === 0
         ? ''
-        : ` (${combinedChannelTags.join(' + ')})`;
-      document.getElementById('stat-grand-label').textContent = `ยอดใช้จ่ายรวม${chTagText}`;
+        : ` · ${combinedChannelTags.join(' + ')}`;
+      document.getElementById('stat-grand-label').textContent = `ยอดรวม (${periodTitleTag}${chTagText})`;
       document.getElementById('stat-grand-thb').textContent = `฿${fmtNum(displayGrand)}`;
-      document.getElementById('stat-grand-cny').textContent = isThbBase() ? `เฉพาะมุมมองที่เลือก` : `${sym}${fmtNum(grandOrig)}`;
+      document.getElementById('stat-grand-cny').textContent = isThbBase() ? `${periodTitleTag}` : `${sym}${fmtNum(grandOrig)}`;
       document.getElementById('stat-avg-label').textContent = `เฉลี่ยต่อวัน (${continuousDailyVals.length} วัน)`;
       document.getElementById('stat-avg-day').textContent = `฿${fmtNum(trueDailyAvg)}`;
       document.getElementById('stat-avg-person').textContent = memberCount > 1 ? `เฉลี่ยคนละ ฿${fmtNum(displayGrand / memberCount)}` : `รวมที่กรอง ฿${fmtNum(focusedTotalSum)}`;
@@ -6537,7 +6711,7 @@ Respond ONLY with JSON:
       const chFocusLabel = combinedChannelTags.length === 0
         ? 'ทุกช่องทาง'
         : combinedChannelTags.join(' + ');
-      const combinedFocus = `${chFocusLabel} · ${catFocusLabel}`;
+      const combinedFocus = `${periodTitleTag} · ${chFocusLabel} · ${catFocusLabel}`;
 
       let chartLabels = [];
       let chartData = [];
@@ -6547,7 +6721,7 @@ Respond ONLY with JSON:
       currentChartBucketsMeta = [];
 
       if (analyticsTimeframe === 'daily') {
-        document.getElementById('bar-chart-title').textContent = `การใช้จ่ายรายวัน (${combinedFocus})`;
+        document.getElementById('bar-chart-title').textContent = `กราฟรายวัน (${combinedFocus})`;
         chartLabels = continuousDailyLabels;
         chartData = continuousDailyVals;
         currentChartBucketsMeta = continuousDailyLabels.map((lbl, idx) => ({
@@ -6583,7 +6757,7 @@ Respond ONLY with JSON:
       } else if (analyticsTimeframe === 'monthly') {
         document.getElementById('bar-chart-title').textContent = `เทรนด์รายเดือน (${combinedFocus})`;
         const mKeys = Object.keys(monthlyTotalsMap).sort();
-        const effectiveKeys = mKeys.length ? mKeys : [currentYm];
+        const effectiveKeys = mKeys.length ? mKeys : [analyticsSelectedPeriod !== 'ALL' && monthly ? analyticsSelectedPeriod : currentYm];
         chartLabels = effectiveKeys.map(k => formatMonthLabel(k));
         chartData = effectiveKeys.map(k => monthlyTotalsMap[k] || 0);
         currentChartBucketsMeta = effectiveKeys.map(k => ({
@@ -6593,17 +6767,7 @@ Respond ONLY with JSON:
         }));
         lineData = chartData;
         lineLegend = 'เส้นแนวโน้มรายเดือน';
-        if (chartData.length >= 2) {
-          const latestV = chartData[chartData.length - 1];
-          const prevV = chartData[chartData.length - 2];
-          const diff = latestV - prevV;
-          const pctDiff = prevV > 0 ? Math.round((diff / prevV) * 100) : 0;
-          trendBadge.textContent = diff <= 0
-            ? `เดือนล่าสุดลดลง ฿${fmtNum(Math.abs(diff))} (${Math.abs(pctDiff)}%) เทียบเดือนก่อน`
-            : `เดือนล่าสุดเพิ่มขึ้น +฿${fmtNum(diff)} (+${pctDiff}%) เทียบเดือนก่อน`;
-        } else {
-          trendBadge.textContent = `ยอดรวม: ฿${fmtNum(chartData[0] || 0)}`;
-        }
+        trendBadge.textContent = `ยอดรวมช่วงที่เลือก: ฿${fmtNum(chartData.reduce((s, v) => s + v, 0))}`;
       } else if (analyticsTimeframe === 'dow') {
         document.getElementById('bar-chart-title').textContent = `การใช้จ่าย จันทร์-อาทิตย์ (${combinedFocus})`;
         const monToSunOrder = [1, 2, 3, 4, 5, 6, 0];
@@ -6661,7 +6825,12 @@ Respond ONLY with JSON:
           onClick: (_, elements) => {
             if (!elements || elements.length === 0) return;
             const clickedIdx = elements[0].index;
-            selectedChartBucketIndex = clickedIdx;
+            // Second tap on the same bar toggles/deselects cleanly with ZERO zoom-in!
+            if (selectedChartBucketIndex === clickedIdx) {
+              selectedChartBucketIndex = null;
+            } else {
+              selectedChartBucketIndex = clickedIdx;
+            }
             updateChartBarHighlights();
             if (isChartDrilldownEnabled) {
               renderChartDrilldownDrawer();
@@ -6679,6 +6848,7 @@ Respond ONLY with JSON:
 
       renderChartDrilldownDrawer();
 
+      // Category Doughnut Chart + Second-Tap Deselect (No Zoom-In) + Instant Category Items Drawer
       const catKeys = Object.keys(catTotals).filter(k => catTotals[k] > 0);
       if (categoryChartInstance) categoryChartInstance.destroy();
       categoryChartInstance = new Chart(document.getElementById('categoryChart'), {
@@ -6687,26 +6857,97 @@ Respond ONLY with JSON:
           labels: catKeys.map(k => getCategoryFullLabel(k)),
           datasets: [{
             data: catKeys.map(k => catTotals[k]),
-            backgroundColor: catKeys.map((_, idx) => CHART_COLORS[idx % CHART_COLORS.length]),
+            backgroundColor: catKeys.map((k, idx) => {
+              const baseHex = CHART_COLORS[idx % CHART_COLORS.length];
+              if (analyticsCategoryFilters.size > 0 && !analyticsCategoryFilters.has(k)) {
+                return baseHex + '4D'; // Dim unselected slices cleanly without zooming
+              }
+              return baseHex;
+            }),
             borderWidth: 2,
-            borderColor: '#FFFFFF'
+            borderColor: '#FFFFFF',
+            hoverOffset: 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           cutout: '65%',
+          onClick: (_, elements) => {
+            if (!elements || elements.length === 0) return;
+            const clickedCatKey = catKeys[elements[0].index];
+            if (!clickedCatKey) return;
+            // Second tap on the same slice cancels/deselects immediately without zooming!
+            if (analyticsCategoryFilters.size === 1 && analyticsCategoryFilters.has(clickedCatKey)) {
+              analyticsCategoryFilters.clear();
+            } else {
+              analyticsCategoryFilters.clear();
+              analyticsCategoryFilters.add(clickedCatKey);
+            }
+            renderAnalytics();
+          },
           plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
         }
       });
 
       document.getElementById('category-breakdown-list').innerHTML = catKeys.map((k, i) => {
         const pct = displayGrand > 0 ? Math.round((catTotals[k] / displayGrand) * 100) : 0;
-        return `<div class="flex justify-between items-center">
-          <span class="flex items-center gap-2 theme-text-sub"><span class="w-2.5 h-2.5 rounded-full" style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></span>${getCategoryFullLabel(k)}</span>
+        const isCatActive = analyticsCategoryFilters.has(k);
+        return `<div onclick="setAnalyticsCategoryFilter('${k.replace(/'/g, "'")}', false)"
+          class="cursor-pointer flex justify-between items-center px-2.5 py-1.5 rounded-xl transition ${isCatActive ? 'bg-[#FFF5F8] ring-1 ring-[#D6718E] font-semibold' : 'hover:bg-[#FFF9FA]'}">
+          <span class="flex items-center gap-2 theme-text-sub"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></span>${getCategoryFullLabel(k)}</span>
           <span class="font-semibold theme-text-main">฿${fmtNum(catTotals[k])} <span class="theme-text-muted font-normal">(${pct}%)</span></span>
         </div>`;
       }).join('') || '<p class="text-center theme-text-muted">ยังไม่มีข้อมูลสำหรับสรุปกราฟ</p>';
+
+      // Render Instant Category Items Drawer when any Category is selected
+      const catDrawer = document.getElementById('analytics-cat-drilldown-drawer');
+      if (catDrawer) {
+        if (analyticsCategoryFilters.size === 0) {
+          catDrawer.classList.add('hidden');
+        } else {
+          const selectedCatKeysArr = Array.from(analyticsCategoryFilters);
+          const mergedCatItems = selectedCatKeysArr
+            .flatMap(k => catItemsMap[k] || [])
+            .sort((a, b) => {
+              if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
+              return (b.time || '').localeCompare(a.time || '');
+            });
+          const catSum = mergedCatItems.reduce((s, it) => s + it.amountDisplay, 0);
+          const catNamesStr = selectedCatKeysArr.map(getCategoryShortName).join(' + ');
+
+          document.getElementById('cat-drilldown-header-title').textContent = `รายการหมวด "${catNamesStr}" (${periodTitleTag})`;
+          document.getElementById('cat-drilldown-header-sub').textContent = `ทั้งหมด ${mergedCatItems.length} รายการ · รวม ฿${fmtNum(catSum)}`;
+
+          const catListEl = document.getElementById('cat-drilldown-items-list');
+          if (mergedCatItems.length === 0) {
+            catListEl.innerHTML = `<p class="py-4 text-center text-[11px] theme-text-muted">ไม่มีรายการหมวด "${catNamesStr}" ในช่วง ${periodTitleTag}</p>`;
+          } else {
+            catListEl.innerHTML = mergedCatItems.map((it, idx) => {
+              const dateTag = it.date ? `${it.date.slice(8, 10)}/${it.date.slice(5, 7)} · ` : '';
+              const metaText = `${it.date || ''} ${it.time || ''} · ${it.channelText} · ${it.payerName}`;
+              return `
+                <div class="py-2 flex justify-between items-center gap-2">
+                  <div class="min-w-0 flex-1">
+                    <p class="font-medium theme-text-main truncate">
+                      <span class="text-[10px] theme-text-muted mr-1">${idx + 1}.</span>${it.title}
+                    </p>
+                    <p class="text-[10px] theme-text-muted truncate pl-3.5">
+                      ${dateTag}${it.time || ''} · ${it.channelText}${!isSinglePersonLedger ? ` · ${it.payerName}` : ''}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${it.receiptUrl ? `<button type="button" onclick="viewStorageImage('${it.receiptUrl}', '${metaText.replace(/'/g, "'")}')" class="text-[10px] theme-text-primary underline font-medium">สลิป</button>` : ''}
+                    <span class="font-semibold ${it.isRefund ? 'text-emerald-700' : 'theme-text-primary'} whitespace-nowrap">
+                      ${it.isRefund ? '-' : ''}฿${fmtNum(Math.abs(it.amountDisplay))}
+                    </span>
+                  </div>
+                </div>`;
+            }).join('');
+          }
+          catDrawer.classList.remove('hidden');
+        }
+      }
     }
 
     // ================= ZERO-LAG PRE-COMPRESSED SCANNER + AUTO-RETRY QUEUE =================
